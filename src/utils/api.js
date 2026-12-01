@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://nodejs.goldleaflabs.co.ke',
+  baseURL: 'https://backendsms.smarternowhosting.co.ke',
   timeout: 60000,
 });
 
