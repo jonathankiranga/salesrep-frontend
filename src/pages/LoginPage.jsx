@@ -68,7 +68,7 @@ export default function LoginPage({ onLogin }) {
           <form onSubmit={verify} className='space-y-4'>
             <p className='text-sm mb-2' style={{ color: '#555' }}>Code sent to <strong>{id}</strong></p>
             <input required value={code} onChange={e => setCode(e.target.value)}
-              className='input-field w-full rounded-xl border border-[#ded6e5] px-4 py-4 text-center text-2xl tracking-[0.45em] outline-none focus:border-[#7b4f9b] focus:ring-4 focus:ring-[#7b4f9b]/10' maxLength={4} placeholder='----' />
+              className='input-field w-full rounded-xl border border-[#ded6e5] px-4 py-4 text-center text-2xl tracking-[0.45em] outline-none focus:border-[#7b4f9b] focus:ring-4 focus:ring-[#7b4f9b]/10' maxLength={6} placeholder='------' />
             <button type='submit' disabled={loading} className='btn-primary w-full'>
               {loading ? 'Verifying...' : 'Verify'}
             </button>
