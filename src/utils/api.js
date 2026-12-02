@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'https://backendsms.smarternowhosting.co.ke',
+  baseURL: import.meta.env.VITE_API_URL || 'https://school.goldleaflabs.co.ke',
   timeout: 60000,
 });
 
