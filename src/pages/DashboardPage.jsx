@@ -84,7 +84,7 @@ export default function DashboardPage() {
     setWith(true); setError(''); setSuccess('');
     try {
       const res = await requestWithdrawal({ amount: amt, mpesa_phone: withdrawPhone });
-      setSuccess(res.message || 'Withdrawal initiated. Check your phone for M-Pesa prompt.');
+      setSuccess(res.message || 'M-Pesa payout submitted. Await payment confirmation.');
       setWAmt('');
       await load();
     } catch (err) { setError(err.response?.data?.error || 'Withdrawal failed'); }
@@ -281,7 +281,7 @@ export default function DashboardPage() {
                     />
                   </div>
                   <button type='submit' disabled={withdrawing} className='btn-primary w-full'>
-                    {withdrawing ? 'Sending M-Pesa prompt...' : `Withdraw KSh ${parseFloat(withdrawAmt || 0).toLocaleString()}`}
+                    {withdrawing ? 'Submitting M-Pesa payout...' : `Withdraw KSh ${parseFloat(withdrawAmt || 0).toLocaleString()}`}
                   </button>
                 </form>
               )}
