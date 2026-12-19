@@ -86,9 +86,9 @@ export default function DashboardPage() {
     const pendingStorageKey = 'sales_rep_pending_withdrawal';
     let pendingRequest = null;
     try {
-      pendingRequest = JSON.parse(sessionStorage.getItem(pendingStorageKey) || 'null');
+      pendingRequest = JSON.parse(localStorage.getItem(pendingStorageKey) || 'null');
     } catch (_) {
-      sessionStorage.removeItem(pendingStorageKey);
+      localStorage.removeItem(pendingStorageKey);
     }
     const samePendingRequest = pendingRequest &&
       Number(pendingRequest.amount) === amt &&
@@ -97,14 +97,14 @@ export default function DashboardPage() {
     const idempotencyKey = samePendingRequest ? pendingRequest.key : crypto.randomUUID();
     // Keep the same key after a network error or page reload so a retry cannot
     // create a second withdrawal if the first request already reached the API.
-    sessionStorage.setItem(pendingStorageKey, JSON.stringify({
+    localStorage.setItem(pendingStorageKey, JSON.stringify({
       key: idempotencyKey,
       amount: amt,
       mpesa_phone: withdrawPhone
     }));
     try {
       const res = await requestWithdrawal(withdrawalPayload, idempotencyKey);
-      sessionStorage.removeItem(pendingStorageKey);
+      localStorage.removeItem(pendingStorageKey);
       if (res.status === 'failed') {
         setError('The previous withdrawal attempt failed. Check the withdrawal history, then submit a new request if you still want to withdraw.');
       } else {
@@ -116,7 +116,7 @@ export default function DashboardPage() {
       // A 502 response with a withdrawal ID is a definitive rejection/reversal,
       // not a transport timeout. A fresh user submission must get a new key.
       if (err.response?.status === 502 && err.response?.data?.withdrawal_id) {
-        sessionStorage.removeItem(pendingStorageKey);
+        localStorage.removeItem(pendingStorageKey);
       }
       setError(err.response?.data?.error || 'Withdrawal failed');
     }
