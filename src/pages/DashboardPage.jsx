@@ -88,7 +88,7 @@ export default function DashboardPage() {
     try {
       pendingRequest = JSON.parse(localStorage.getItem(pendingStorageKey) || 'null');
     } catch (_) {
-      localStorage.removeItem(pendingStorageKey);
+      pendingRequest = null;
     }
     const samePendingRequest = pendingRequest &&
       String(pendingRequest.rep_id) === String(profile?.rep_id) &&
@@ -98,15 +98,21 @@ export default function DashboardPage() {
     const idempotencyKey = samePendingRequest ? pendingRequest.key : crypto.randomUUID();
     // Keep the same key after a network error or page reload so a retry cannot
     // create a second withdrawal if the first request already reached the API.
-    localStorage.setItem(pendingStorageKey, JSON.stringify({
-      key: idempotencyKey,
-      rep_id: profile?.rep_id,
-      amount: amt,
-      mpesa_phone: withdrawPhone
-    }));
+    try {
+      localStorage.setItem(pendingStorageKey, JSON.stringify({
+        key: idempotencyKey,
+        rep_id: profile?.rep_id,
+        amount: amt,
+        mpesa_phone: withdrawPhone
+      }));
+    } catch (_) {
+      setError('Browser storage is unavailable. Enable site storage before submitting a withdrawal so retries can be protected.');
+      setWith(false);
+      return;
+    }
     try {
       const res = await requestWithdrawal(withdrawalPayload, idempotencyKey);
-      localStorage.removeItem(pendingStorageKey);
+      try { localStorage.removeItem(pendingStorageKey); } catch (_) {}
       if (res.status === 'failed') {
         setError('The previous withdrawal attempt failed. Check the withdrawal history, then submit a new request if you still want to withdraw.');
       } else {
@@ -118,7 +124,7 @@ export default function DashboardPage() {
       // A 502 response with a withdrawal ID is a definitive rejection/reversal,
       // not a transport timeout. A fresh user submission must get a new key.
       if (err.response?.status === 502 && err.response?.data?.withdrawal_id) {
-        localStorage.removeItem(pendingStorageKey);
+        try { localStorage.removeItem(pendingStorageKey); } catch (_) {}
       }
       setError(err.response?.data?.error || 'Withdrawal failed');
     }
