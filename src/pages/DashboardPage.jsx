@@ -105,10 +105,21 @@ export default function DashboardPage() {
     try {
       const res = await requestWithdrawal(withdrawalPayload, idempotencyKey);
       sessionStorage.removeItem(pendingStorageKey);
-      setSuccess(res.message || 'M-Pesa payout submitted. Await payment confirmation.');
-      setWAmt('');
+      if (res.status === 'failed') {
+        setError('The previous withdrawal attempt failed. Check the withdrawal history, then submit a new request if you still want to withdraw.');
+      } else {
+        setSuccess(res.message || 'M-Pesa payout submitted. Await payment confirmation.');
+        setWAmt('');
+      }
       await load();
-    } catch (err) { setError(err.response?.data?.error || 'Withdrawal failed'); }
+    } catch (err) {
+      // A 502 response with a withdrawal ID is a definitive rejection/reversal,
+      // not a transport timeout. A fresh user submission must get a new key.
+      if (err.response?.status === 502 && err.response?.data?.withdrawal_id) {
+        sessionStorage.removeItem(pendingStorageKey);
+      }
+      setError(err.response?.data?.error || 'Withdrawal failed');
+    }
     setWith(false);
   }
 
