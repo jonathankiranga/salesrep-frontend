@@ -46,8 +46,12 @@ export async function getWallet() {
   return data;
 }
 
-export async function requestWithdrawal(body) {
-  const { data } = await api.post('/api/sales-rep/wallet/withdraw', body, { timeout: 60000 });
+export async function requestWithdrawal(body, idempotencyKey) {
+  if (!idempotencyKey) throw new Error('A withdrawal idempotency key is required.');
+  const { data } = await api.post('/api/sales-rep/wallet/withdraw', body, {
+    timeout: 60000,
+    headers: { 'Idempotency-Key': idempotencyKey }
+  });
   return data;
 }
 
