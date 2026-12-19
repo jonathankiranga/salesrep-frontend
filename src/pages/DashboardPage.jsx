@@ -82,8 +82,29 @@ export default function DashboardPage() {
     if (!amt || amt <= 0) { setError('Enter a valid amount'); return; }
     if (amt > (wallet?.balance || 0)) { setError(`Amount exceeds your balance of KSh ${(wallet?.balance || 0).toLocaleString()}`); return; }
     setWith(true); setError(''); setSuccess('');
+    const withdrawalPayload = { amount: amt, mpesa_phone: withdrawPhone };
+    const pendingStorageKey = 'sales_rep_pending_withdrawal';
+    let pendingRequest = null;
     try {
-      const res = await requestWithdrawal({ amount: amt, mpesa_phone: withdrawPhone });
+      pendingRequest = JSON.parse(sessionStorage.getItem(pendingStorageKey) || 'null');
+    } catch (_) {
+      sessionStorage.removeItem(pendingStorageKey);
+    }
+    const samePendingRequest = pendingRequest &&
+      Number(pendingRequest.amount) === amt &&
+      pendingRequest.mpesa_phone === withdrawPhone &&
+      pendingRequest.key;
+    const idempotencyKey = samePendingRequest ? pendingRequest.key : crypto.randomUUID();
+    // Keep the same key after a network error or page reload so a retry cannot
+    // create a second withdrawal if the first request already reached the API.
+    sessionStorage.setItem(pendingStorageKey, JSON.stringify({
+      key: idempotencyKey,
+      amount: amt,
+      mpesa_phone: withdrawPhone
+    }));
+    try {
+      const res = await requestWithdrawal(withdrawalPayload, idempotencyKey);
+      sessionStorage.removeItem(pendingStorageKey);
       setSuccess(res.message || 'M-Pesa payout submitted. Await payment confirmation.');
       setWAmt('');
       await load();
