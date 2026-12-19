@@ -91,6 +91,7 @@ export default function DashboardPage() {
       localStorage.removeItem(pendingStorageKey);
     }
     const samePendingRequest = pendingRequest &&
+      String(pendingRequest.rep_id) === String(profile?.rep_id) &&
       Number(pendingRequest.amount) === amt &&
       pendingRequest.mpesa_phone === withdrawPhone &&
       pendingRequest.key;
@@ -99,6 +100,7 @@ export default function DashboardPage() {
     // create a second withdrawal if the first request already reached the API.
     localStorage.setItem(pendingStorageKey, JSON.stringify({
       key: idempotencyKey,
+      rep_id: profile?.rep_id,
       amount: amt,
       mpesa_phone: withdrawPhone
     }));
